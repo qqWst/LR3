@@ -20,7 +20,7 @@ pair<double, double> aprox(double Tk, double Tsr, double r, double allTime, mt19
      
     double endTime = allTime / 10;
     for(int i = 0; i < 9; i++) {
-        uniform_int_distribution<int> rangeOfTime(nowTime * 10, endTime * 10);
+        uniform_int_distribution<int> rangeOfTime((nowTime + 1) * 10, endTime * 10);
         
         xy.first = nowTime;
         xy.second = cofe(Tk, Tsr, r, nowTime);
@@ -40,6 +40,7 @@ pair<double, double> aprox(double Tk, double Tsr, double r, double allTime, mt19
 
     result.first = (10 * sumXY - sumX * sumY) / (10 * sumSqX - sumX * sumX);
     result.second = (sumY - result.first * sumX) / 10;
+    cout << result.first << " " << result.second << endl;
     return result;
 }
 

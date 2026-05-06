@@ -33,14 +33,11 @@ int play(int n, int m, const vector<long long>& a) {
             }
         }
 
-        // по условию всегда есть допустимый ход (так как m >= 2, и last_taken может быть только одним числом)
-        // но на всякий случай fallback – берём 1, если почему-то не нашли
         if (best_k == -1) {
             best_k = 1;
             best_sum = pref[start + 1] - pref[start];
         }
 
-        // начисляем очки и сдвигаем начало
         if (pavel_turn) {
             score_pavel += best_sum;
         } else {
@@ -48,10 +45,8 @@ int play(int n, int m, const vector<long long>& a) {
         }
         start += best_k;
 
-        // запоминаем количество для следующего хода (оно станет запретом для противника)
         last_taken = best_k;
 
-        // смена игрока
         pavel_turn = !pavel_turn;
     }
 

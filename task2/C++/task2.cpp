@@ -42,7 +42,7 @@ unsigned int bitLength(unsigned int n) {
 }
 
 uint64_t generate_F(int target_bits, const vector<int>& primes, mt19937& rng, vector<int>& usedPrimes) {
-    // Генераторы случайных индексов и показателей степени
+    // Генераторы случайных индексов
     uniform_int_distribution<size_t> prime_idx_dist(0, primes.size() - 1);
     uniform_int_distribution<int> exp_dist(1, 5);   // максимальная степень 5
 
@@ -116,39 +116,39 @@ uint64_t generate_R(int target_bits, mt19937& rng) {
     return R;
 }
 
-string test(uint64_t N, vector<int> usedPrimes, int t, mt19937& rng, int &rejected) {
+bool test(uint64_t N, vector<int> usedPrimes, int t, mt19937& rng, int &rejected) {
     int a;
     uniform_int_distribution<int> rangeOfA(1, N);
-    uniform_int_distribution<int> rangeOfUsedPrimes(0, usedPrimes.size() - 1);
-    int firstIf = t;
-    int secondIf = t;
+    bool secondIf = false;
     while (t > 0) {
         a = rangeOfA(rng);
-        int q = usedPrimes[rangeOfUsedPrimes(rng)];
-        int power = (N - 1) / q;
-        uint64_t remain = mod(a, power, N);
-/*         cout << "N - 1 = " << N - 1 << "    Used = " << q << "  pow = " << power << "   a = " << a << endl;
-        cout << remain << endl; */
-        if (mod(a, N - 1, N) != 1) {rejected++; firstIf--; return "N - composite";}
-        else if(gcd(remain - 1, N) != 1) { rejected++; secondIf--;}
+        if (mod(a, N - 1, N) != 1) {rejected++; return false;}
+        
+        for (size_t i = 0; i < usedPrimes.size(); ++i) {
+            int q = usedPrimes[i];
+            int power = (N - 1) / q;
+            uint64_t remain = mod(a, power, N);
+            if(gcd(remain - 1, N) == 1) { secondIf = true; break;}
+        }
+        if (!secondIf) {rejected++; return false;}
         t--;
     }
-    if (secondIf == 0) return "N - probably composite"; 
-    return "N - prime";
+    return true;
 }
 
 void calculation(int bites, mt19937& rng, int &rejected) {
     vector<int> primes = sieve_primes(500);
     vector<int> usedPrimes;
     uint64_t F, R, N;
-    string isPrime;
+    bool isPrime;
     cout << setw(2) << "№ " << setw(8) << "Number" << setw(22) << "Result" << setw(28) << "Rejected" << endl;
     for (int i = 0; i < 10; i++){
-        F = generate_F(bites / 2 + 1, primes, rng, usedPrimes);
-        R = generate_R(bites / 2, rng);
+        F = generate_F(bites / 2, primes, rng, usedPrimes);
+        R = generate_R(bites / 2 - 1, rng);
         N = R * F + 1;
+		while (bitLength(N) < bites) N = N*2 - 1;
         isPrime = test(N, usedPrimes, 2, rng, rejected);
-        cout << setw(2) << i + 1 << setw(8) << N << setw(28) << isPrime << setw(22) << rejected << endl;
+        cout << setw(2) << i + 1 << setw(8) << N << setw(28) << (isPrime ? "True" : "False") << setw(22) << rejected << endl;
         rejected = 0;
         usedPrimes.clear();
     }
